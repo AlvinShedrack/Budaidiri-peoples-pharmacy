@@ -1632,11 +1632,9 @@ function showReceipt(sale) {
 
     <div class="receipt-inner">
       <div class="receipt-brand-header">
-        <img src="${BRAND.logo}" alt="${BRAND.name}" />
         <h2>${BRAND.name}</h2>
         <p>${BRAND.tagline}</p>
         <div class="receipt-contact-line">
-          ${BRAND.address}<br>
           Tel: ${BRAND.phone}
         </div>
       </div>
@@ -1644,15 +1642,7 @@ function showReceipt(sale) {
       <div class="receipt-title">Sales Receipt</div>
 
       <div class="receipt-meta-grid">
-        <div>
-          <strong>Receipt No.:</strong>
-          <span>${escapeHtml(sale.receiptNo)}</span>
-        </div>
 
-        <div>
-          <strong>Cashier:</strong>
-          <span>${escapeHtml(sale.cashierName)}</span>
-        </div>
 
         <div>
           <strong>Date:</strong>
@@ -1700,19 +1690,10 @@ function showReceipt(sale) {
       </table>
 
       <div class="receipt-total-box">
-        <div class="receipt-total-line">
-          <span>Subtotal</span>
-          <strong>${formatMoney(subtotal)}</strong>
-        </div>
 
         <div class="receipt-total-line">
           <span>Discount</span>
           <strong>${formatMoney(discount)}</strong>
-        </div>
-
-        <div class="receipt-total-line">
-          <span>Amount Paid</span>
-          <strong>${formatMoney(amountPaid)}</strong>
         </div>
 
         <div class="receipt-total-line">
