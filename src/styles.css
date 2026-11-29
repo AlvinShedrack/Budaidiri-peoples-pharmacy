@@ -7161,3 +7161,12 @@ body.modal-open {
     text-transform: lowercase !important; /* or "none !important" */
   }
 }
+.tr-brand-name {
+  text-transform: capitalize;
+}
+
+@media print {
+  .tr-brand-name {
+    text-transform: capitalize !important;
+  }
+}
