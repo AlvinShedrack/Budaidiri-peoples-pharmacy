@@ -1626,8 +1626,10 @@ async function completeSale() {
 function showReceipt(sale) {
   currentReceiptSale = sale;
   const displayCashier =
-      sale.cashierName === "Main Dispenser" ? "Justus"
+      currentUser?.role === "Administrator" ? "Patience"
+      : currentUser?.role === "Dispenser" ? "Justus"
       : sale.cashierName === "System Administrator" ? "Patience"
+      : sale.cashierName === "Main Dispenser" ? "Justus"
       : sale.cashierName;
   const subtotal = Number(sale.subtotal || sale.total || 0);
   const discount = Number(sale.discount || 0);
