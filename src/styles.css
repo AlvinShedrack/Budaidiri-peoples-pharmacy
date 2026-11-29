@@ -7218,3 +7218,23 @@ body.modal-open {
 .receipt-total-line.grand {
   border-top: 2px solid #000000 !important;
 }
+/* Force bold & solid black on Quantity, Price, and Line Totals */
+.receipt-content td,
+.receipt-content td *,
+.receipt-content th,
+.receipt-content th *,
+.receipt-content [style*="font-weight"] {
+  color: #000000 !important;
+  font-weight: 800 !important;
+  opacity: 1 !important;
+}
+
+/* Extra weight for grand total / amount values */
+.receipt-total-line,
+.receipt-total-line *,
+.receipt-total-line.grand,
+.receipt-total-line.grand * {
+  color: #000000 !important;
+  font-weight: 900 !important;
+  opacity: 1 !important;
+}
