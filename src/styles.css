@@ -7170,3 +7170,51 @@ body.modal-open {
     text-transform: capitalize !important;
   }
 }
+/* =========================================
+   BOLD & DARK RECEIPT TEXT (BUDADIRI)
+========================================= */
+.receipt-content,
+.receipt-content *,
+[id*="receipt"] .receipt-content,
+[id*="receipt"] .receipt-content * {
+  color: #000000 !important;
+  font-weight: 700 !important;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
+.receipt-content .muted,
+.receipt-contact-line,
+.receipt-footer-note span,
+.receipt-meta-grid span,
+.receipt-total-line span {
+  color: #000000 !important;
+  font-weight: 700 !important;
+  opacity: 1 !important;
+}
+
+.receipt-brand-header h2,
+.receipt-title,
+.receipt-total-line.grand,
+.receipt-total-line.grand * {
+  font-weight: 900 !important;
+}
+
+.receipt-content thead th {
+  background: #000000 !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+}
+
+.receipt-content td,
+.receipt-meta-grid div {
+  border-bottom: 1px dashed #000000 !important;
+}
+
+.receipt-brand-header {
+  border-bottom: 2px solid #000000 !important;
+}
+
+.receipt-total-line.grand {
+  border-top: 2px solid #000000 !important;
+}
