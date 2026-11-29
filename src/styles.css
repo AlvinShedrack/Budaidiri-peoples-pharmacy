@@ -6918,3 +6918,28 @@ body.modal-open {
     font-size: 15px !important;
   }
 }
+.thermal-receipt {
+  max-width: 300px;
+  margin: 0 auto;
+  background: #ffffff;
+  color: #000000;
+  font-family: "Courier New", Consolas, Arial, sans-serif;
+  font-size: 12px;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+}
+.thermal-receipt .tr-header { text-align: center; }
+.thermal-receipt .tr-logo { width: 48px; height: 48px; object-fit: contain; margin: 0 auto 4px; display: block; }
+.thermal-receipt .tr-brand-name { font-weight: 800; font-size: 14px; text-transform: uppercase; }
+.thermal-receipt .tr-tagline, .thermal-receipt .tr-contact { font-size: 11px; }
+.thermal-receipt .tr-divider { border-top: 1px dashed #000000; margin: 6px 0; }
+.thermal-receipt .tr-title { text-align: center; font-weight: 800; }
+.thermal-receipt .tr-meta-row, .thermal-receipt .tr-total-row { display: flex; justify-content: space-between; gap: 8px; margin: 2px 0; }
+.thermal-receipt table.tr-items { width: 100%; border-collapse: collapse; font-size: 11px; }
+.thermal-receipt table.tr-items th { border-bottom: 1px solid #000; padding: 3px 2px; }
+.thermal-receipt table.tr-items td { border-bottom: 1px dotted #999; padding: 3px 2px; }
+.thermal-receipt .col-item { text-align: left; }
+.thermal-receipt .col-qty { text-align: center; }
+.thermal-receipt .col-price, .thermal-receipt .col-total { text-align: right; }
+.thermal-receipt .tr-grand { font-size: 13px; font-weight: 800; border-top: 1px solid #000; padding-top: 4px; margin-top: 4px; }
+.thermal-receipt .tr-footer { text-align: center; font-size: 11px; margin-top: 6px; }
