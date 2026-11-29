@@ -7152,3 +7152,12 @@ body.modal-open {
   color: #0f766e;
   margin-top: 2px;
 }
+.tr-brand-name {
+  text-transform: lowercase; /* or "none" to keep exact casing from BRAND.name */
+}
+
+@media print {
+  .tr-brand-name {
+    text-transform: lowercase !important; /* or "none !important" */
+  }
+}
