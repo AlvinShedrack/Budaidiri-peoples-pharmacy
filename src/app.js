@@ -1505,7 +1505,12 @@ function renderCart() {
   $("cartDiscount").textContent = formatMoney(discount);
   $("cartTotal").textContent = formatMoney(total);
 }
-
+function getReceiptCashierName(user) {
+  if (!user) return "";
+  if (user.role === "Dispenser") return "Justus";
+  if (user.role === "Administrator") return "Patience";
+  return user.name || "";
+}
 async function completeSale() {
   if (!cart.length) return showToast("Cart is empty.");
 
@@ -1592,7 +1597,7 @@ async function completeSale() {
     paymentMethod: $("salePaymentMethod").value,
     saleType,
     cashierId: currentUser.id,
-    cashierName: currentUser.name,
+    cashierName: getReceiptCashierName(currentUser),
     subtotal,
     discount,
     total,
@@ -1620,7 +1625,10 @@ async function completeSale() {
 
 function showReceipt(sale) {
   currentReceiptSale = sale;
-
+  const displayCashier =
+      sale.cashierName === "Main Dispenser" ? "Justus"
+      : sale.cashierName === "System Administrator" ? "Patience"
+      : sale.cashierName;
   const subtotal = Number(sale.subtotal || sale.total || 0);
   const discount = Number(sale.discount || 0);
   const total = Number(sale.total || 0);
