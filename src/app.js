@@ -1629,17 +1629,15 @@ function showReceipt(sale) {
 
   $("receiptContent").innerHTML = `
     <div class="thermal-receipt">
-      <div class="tr-header">
+      <div class="tr-banner">
         <img src="${BRAND.logo}" class="tr-logo" alt="${BRAND.name}" />
-        <div class="tr-brand-name">${BRAND.name}</div>
-        <div class="tr-tagline">${BRAND.tagline}</div>
-        <div class="tr-contact">${BRAND.address}</div>
-        <div class="tr-contact">Tel: ${BRAND.phone}</div>
+        <div class="tr-brand-name">${escapeHtml(BRAND.name)}</div>
+        <div class="tr-tagline">${escapeHtml(BRAND.tagline)}</div>
+        <div class="tr-contact">${escapeHtml(BRAND.address)}</div>
+        <div class="tr-contact">Tel: ${escapeHtml(BRAND.phone)}</div>
       </div>
 
-      <div class="tr-divider"></div>
-      <div class="tr-title">SALES RECEIPT</div>
-      <div class="tr-divider"></div>
+      <div class="tr-badge-bar">SALES RECEIPT</div>
 
       <div class="tr-meta">
         <div class="tr-meta-row"><span>Receipt No:</span><strong>${escapeHtml(sale.receiptNo || "")}</strong></div>
@@ -1648,8 +1646,6 @@ function showReceipt(sale) {
         <div class="tr-meta-row"><span>Payment:</span><strong>${escapeHtml(sale.paymentMethod || "Cash")}</strong></div>
         <div class="tr-meta-row"><span>Customer:</span><strong>${escapeHtml(sale.customerName || "Walk-in")}</strong></div>
       </div>
-
-      <div class="tr-divider"></div>
 
       <table class="tr-items">
         <thead>
@@ -1666,7 +1662,7 @@ function showReceipt(sale) {
             return `
               <tr>
                 <td class="col-item">
-                  ${index + 1}. ${escapeHtml(item.name)}
+                  <div class="tr-item-name">${index + 1}. ${escapeHtml(item.name)}</div>
                   ${item.batchNo ? `<div class="tr-batch">Batch: ${escapeHtml(item.batchNo)}</div>` : ""}
                 </td>
                 <td class="col-qty">${Number(item.qty || 0)}</td>
@@ -1678,18 +1674,18 @@ function showReceipt(sale) {
         </tbody>
       </table>
 
-      <div class="tr-divider"></div>
-
       <div class="tr-totals">
         <div class="tr-total-row"><span>Subtotal:</span><strong>${formatMoney(subtotal)}</strong></div>
-        ${discount > 0 ? `<div class="tr-total-row"><span>Discount:</span><strong>${formatMoney(discount)}</strong></div>` : ""}
+        ${discount > 0 ? `<div class="tr-total-row tr-discount"><span>Discount:</span><strong>-${formatMoney(discount)}</strong></div>` : ""}
         <div class="tr-total-row tr-grand"><span>GRAND TOTAL:</span><strong>${formatMoney(total)}</strong></div>
         ${amountPaid > 0 ? `<div class="tr-total-row"><span>Amount Paid:</span><strong>${formatMoney(amountPaid)}</strong></div>` : ""}
-        ${amountPaid > 0 ? `<div class="tr-total-row"><span>Change:</span><strong>${formatMoney(changeGiven)}</strong></div>` : ""}
+        ${amountPaid > 0 ? `<div class="tr-total-row tr-change"><span>Change:</span><strong>${formatMoney(changeGiven)}</strong></div>` : ""}
       </div>
 
-      <div class="tr-divider"></div>
-      <div class="tr-footer">${BRAND.receiptTagline}</div>
+      <div class="tr-footer">
+        <div class="tr-thanks">${escapeHtml(BRAND.receiptTagline)}</div>
+        <div class="tr-subfoot">Keep receipt for your records</div>
+      </div>
     </div>
   `;
 
@@ -3038,7 +3034,7 @@ function printElement(elementId, title = "Print") {
             }
             * {
               box-sizing: border-box;
-              color: #000000 !important;
+              max-width: 100%;
               -webkit-print-color-adjust: exact;
               print-color-adjust: exact;
             }
@@ -3046,91 +3042,111 @@ function printElement(elementId, title = "Print") {
               width: 72mm;
               max-width: 72mm;
               margin: 0 auto !important;
-              padding: 2mm 1.5mm !important;
+              padding: 1.5mm !important;
               background: #ffffff !important;
+              color: #000000 !important;
               font-family: "Courier New", Consolas, Arial, sans-serif;
               font-size: 11px;
               line-height: 1.3;
-              font-weight: 600;
+              overflow-x: hidden;
             }
             .no-print, button, .receipt-watermark { display: none !important; }
-            .thermal-receipt { width: 100%; }
-            .tr-header { text-align: center; margin-bottom: 4px; }
+            .thermal-receipt {
+              width: 100%;
+              max-width: 100%;
+              overflow: hidden;
+              border: none !important;
+              box-shadow: none !important;
+              padding: 0 !important;
+              background: #ffffff !important;
+              color: #000000 !important;
+            }
+            .tr-banner {
+              text-align: center;
+              border-bottom: 1.5px solid #000000;
+              padding-bottom: 4px;
+              margin-bottom: 4px;
+            }
             .tr-logo {
-              width: 44px;
-              height: 44px;
+              width: 42px;
+              height: 42px;
               object-fit: contain;
-              filter: grayscale(100%) contrast(220%);
+              filter: grayscale(100%) contrast(240%);
               margin: 0 auto 3px;
               display: block;
             }
-            .tr-brand-name {
-              font-size: 13px;
-              font-weight: 800;
-              text-transform: uppercase;
-              letter-spacing: 0.2px;
-            }
-            .tr-tagline { font-size: 9.5px; font-weight: 700; margin-top: 1px; }
-            .tr-contact { font-size: 9.5px; margin-top: 1px; }
-            .tr-divider {
-              border-top: 1px dashed #000000;
-              margin: 5px 0;
-            }
-            .tr-title {
+            .tr-brand-name { font-size: 13px; font-weight: 800; text-transform: uppercase; color: #000000; }
+            .tr-tagline, .tr-contact { font-size: 9px; font-weight: 600; color: #000000; }
+            .tr-badge-bar {
               text-align: center;
-              font-size: 12px;
+              font-size: 11px;
               font-weight: 800;
-              letter-spacing: 0.5px;
+              letter-spacing: 0.6px;
+              padding: 2px 0;
+              border-top: 1px dashed #000000;
+              border-bottom: 1px dashed #000000;
+              margin-bottom: 4px;
+              color: #000000;
             }
+            .tr-meta { margin-bottom: 4px; border-bottom: 1px dashed #000000; padding-bottom: 4px; }
             .tr-meta-row, .tr-total-row {
               display: flex;
               justify-content: space-between;
               align-items: baseline;
               gap: 6px;
               margin: 2px 0;
-              font-size: 10.5px;
+              font-size: 10px;
+              color: #000000;
             }
-            .tr-meta-row span, .tr-total-row span { white-space: nowrap; }
-            .tr-meta-row strong, .tr-total-row strong {
-              text-align: right;
-              word-break: break-word;
-            }
+            .tr-meta-row span, .tr-total-row span { white-space: nowrap; font-weight: 600; }
+            .tr-meta-row strong, .tr-total-row strong { text-align: right; font-weight: 800; word-break: break-word; }
             table.tr-items {
               width: 100%;
+              max-width: 100%;
               border-collapse: collapse;
               table-layout: fixed;
               font-size: 10px;
+              margin-bottom: 4px;
             }
             table.tr-items th {
+              border-top: 1px solid #000000;
               border-bottom: 1px solid #000000;
               padding: 3px 1px;
               font-weight: 800;
               text-transform: uppercase;
+              background: transparent !important;
+              color: #000000 !important;
             }
             table.tr-items td {
               padding: 3px 1px;
               vertical-align: top;
               border-bottom: 1px dotted #000000;
+              color: #000000;
             }
-            .col-item { width: 44%; text-align: left; word-wrap: break-word; }
+            .col-item { width: 44%; text-align: left; word-wrap: break-word; overflow-wrap: anywhere; }
             .col-qty { width: 12%; text-align: center; }
             .col-price { width: 21%; text-align: right; }
             .col-total { width: 23%; text-align: right; font-weight: 800; }
+            .tr-item-name { font-weight: 700; }
             .tr-batch { font-size: 8.5px; font-weight: 600; }
+            .tr-totals { border-top: 1px dashed #000000; padding-top: 3px; }
             .tr-grand {
-              font-size: 12.5px;
+              font-size: 12px;
               font-weight: 900;
               border-top: 1px solid #000000;
               border-bottom: 1px solid #000000;
               padding: 3px 0;
-              margin-top: 3px;
+              margin: 3px 0;
             }
             .tr-footer {
               text-align: center;
-              font-size: 9.5px;
+              font-size: 9px;
               margin-top: 5px;
               padding-bottom: 6mm;
+              color: #000000;
             }
+            .tr-thanks { font-weight: 700; }
+            .tr-subfoot { margin-top: 2px; }
           ` : `
             @page { size: A4; margin: 0; }
             html, body { margin: 0 !important; padding: 0 !important; background: white !important; }
