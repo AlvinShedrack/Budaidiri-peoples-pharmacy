@@ -1673,7 +1673,6 @@ function showReceipt(sale) {
               <tr>
                 <td class="col-item">
                   <div class="tr-item-name">${index + 1}. ${escapeHtml(item.name)}</div>
-                  ${item.batchNo ? `<div class="tr-batch">Batch: ${escapeHtml(item.batchNo)}</div>` : ""}
                 </td>
                 <td class="col-qty">${Number(item.qty || 0)}</td>
                 <td class="col-price">${Number(item.sellingPrice || 0).toLocaleString("en-UG")}</td>
