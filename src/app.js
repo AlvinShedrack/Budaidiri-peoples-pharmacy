@@ -1628,89 +1628,68 @@ function showReceipt(sale) {
   const changeGiven = Number(sale.changeGiven || 0);
 
   $("receiptContent").innerHTML = `
-    <img src="${BRAND.logo}" class="receipt-watermark" alt="" />
-
-    <div class="receipt-inner">
-      <div class="receipt-brand-header">
-        <h2>${BRAND.name}</h2>
-        <p>${BRAND.tagline}</p>
-        <div class="receipt-contact-line">
-          Tel: ${BRAND.phone}
-        </div>
+    <div class="thermal-receipt">
+      <div class="tr-header">
+        <img src="${BRAND.logo}" class="tr-logo" alt="${BRAND.name}" />
+        <div class="tr-brand-name">${BRAND.name}</div>
+        <div class="tr-tagline">${BRAND.tagline}</div>
+        <div class="tr-contact">${BRAND.address}</div>
+        <div class="tr-contact">Tel: ${BRAND.phone}</div>
       </div>
 
-      <div class="receipt-title">Sales Receipt</div>
+      <div class="tr-divider"></div>
+      <div class="tr-title">SALES RECEIPT</div>
+      <div class="tr-divider"></div>
 
-      <div class="receipt-meta-grid">
-
-
-        <div>
-          <strong>Date:</strong>
-          <span>${formatDateDisplay(sale.createdAt)}</span>
-        </div>
-
-        <div>
-          <strong>Payment:</strong>
-          <span>${escapeHtml(sale.paymentMethod)}</span>
-        </div>
-
-        <div>
-          <strong>Time:</strong>
-          <span>${new Date(sale.createdAt).toLocaleTimeString()}</span>
-        </div>
-
-        <div>
-          <strong>Customer:</strong>
-          <span>${escapeHtml(sale.customerName)}</span>
-        </div>
+      <div class="tr-meta">
+        <div class="tr-meta-row"><span>Receipt No:</span><strong>${escapeHtml(sale.receiptNo || "")}</strong></div>
+        <div class="tr-meta-row"><span>Cashier:</span><strong>${escapeHtml(sale.cashierName || currentUser?.name || "")}</strong></div>
+        <div class="tr-meta-row"><span>Date:</span><strong>${formatDateDisplay(sale.createdAt)} ${new Date(sale.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</strong></div>
+        <div class="tr-meta-row"><span>Payment:</span><strong>${escapeHtml(sale.paymentMethod || "Cash")}</strong></div>
+        <div class="tr-meta-row"><span>Customer:</span><strong>${escapeHtml(sale.customerName || "Walk-in")}</strong></div>
       </div>
 
-      <table>
+      <div class="tr-divider"></div>
+
+      <table class="tr-items">
         <thead>
           <tr>
-            <th>#</th>
-            <th>Item</th>
-            <th>Qty</th>
-            <th>Unit Price</th>
-            <th>Total</th>
+            <th class="col-item">Item</th>
+            <th class="col-qty">Qty</th>
+            <th class="col-price">Price</th>
+            <th class="col-total">Total</th>
           </tr>
         </thead>
-
         <tbody>
-          ${sale.lines.map((item, index) => `
-            <tr>
-              <td>${index + 1}</td>
-              <td>${escapeHtml(item.name)}${item.batchNo ? `<br><span class="muted">Batch: ${escapeHtml(item.batchNo)}</span>` : ""}</td>
-              <td>${item.qty}</td>
-              <td>${formatMoney(item.sellingPrice)}</td>
-              <td>${formatMoney((item.qty * item.sellingPrice) - item.discount)}</td>
-            </tr>
-          `).join("")}
+          ${sale.lines.map((item, index) => {
+            const lineTotal = Math.max(0, (Number(item.qty || 0) * Number(item.sellingPrice || 0)) - Number(item.discount || 0));
+            return `
+              <tr>
+                <td class="col-item">
+                  ${index + 1}. ${escapeHtml(item.name)}
+                  ${item.batchNo ? `<div class="tr-batch">Batch: ${escapeHtml(item.batchNo)}</div>` : ""}
+                </td>
+                <td class="col-qty">${Number(item.qty || 0)}</td>
+                <td class="col-price">${Number(item.sellingPrice || 0).toLocaleString("en-UG")}</td>
+                <td class="col-total">${lineTotal.toLocaleString("en-UG")}</td>
+              </tr>
+            `;
+          }).join("")}
         </tbody>
       </table>
 
-      <div class="receipt-total-box">
+      <div class="tr-divider"></div>
 
-        <div class="receipt-total-line">
-          <span>Discount</span>
-          <strong>${formatMoney(discount)}</strong>
-        </div>
-
-        <div class="receipt-total-line">
-          <span>Change</span>
-          <strong>${formatMoney(changeGiven)}</strong>
-        </div>
-
-        <div class="receipt-total-line grand">
-          <span>Grand Total</span>
-          <strong>${formatMoney(total)}</strong>
-        </div>
+      <div class="tr-totals">
+        <div class="tr-total-row"><span>Subtotal:</span><strong>${formatMoney(subtotal)}</strong></div>
+        ${discount > 0 ? `<div class="tr-total-row"><span>Discount:</span><strong>${formatMoney(discount)}</strong></div>` : ""}
+        <div class="tr-total-row tr-grand"><span>GRAND TOTAL:</span><strong>${formatMoney(total)}</strong></div>
+        ${amountPaid > 0 ? `<div class="tr-total-row"><span>Amount Paid:</span><strong>${formatMoney(amountPaid)}</strong></div>` : ""}
+        ${amountPaid > 0 ? `<div class="tr-total-row"><span>Change:</span><strong>${formatMoney(changeGiven)}</strong></div>` : ""}
       </div>
 
-      <div class="receipt-footer-note">
-        ${BRAND.receiptTagline}
-        <span>${BRAND.address}</span>
-      </div>
+      <div class="tr-divider"></div>
+      <div class="tr-footer">${BRAND.receiptTagline}</div>
     </div>
   `;
 
@@ -3042,33 +3021,137 @@ function printElement(elementId, title = "Print") {
   const element = $(elementId);
   if (!element) return showToast("Nothing to print.");
 
-  const printWindow = window.open("", "_blank", "width=900,height=1100");
+  const isReceipt = elementId === "receiptContent";
+
+  const printWindow = window.open("", "_blank", isReceipt ? "width=360,height=700" : "width=900,height=1100");
   printWindow.document.write(`
     <!DOCTYPE html>
     <html>
       <head>
         <title>${title}</title>
-        <link rel="stylesheet" href="./src/styles.css" />
+        ${isReceipt ? "" : `<link rel="stylesheet" href="./src/styles.css" />`}
         <style>
-          @page { size: A4; margin: 0; }
-          html, body { margin: 0 !important; padding: 0 !important; background: white !important; }
-          body { padding: 10mm !important; font-family: Arial, sans-serif; font-size: 15px; }
-          .no-print, button { display: none !important; }
-          a[href]::after { content: "" !important; }
-          .panel, .receipt-content { box-shadow: none !important; border: none !important; font-size: 15px; }
-          .table-wrap { overflow: visible !important; }
-          table { page-break-inside: auto; }
-          tr { page-break-inside: avoid; page-break-after: auto; }
+          ${isReceipt ? `
+            @page {
+              size: 80mm auto;
+              margin: 0;
+            }
+            * {
+              box-sizing: border-box;
+              color: #000000 !important;
+              -webkit-print-color-adjust: exact;
+              print-color-adjust: exact;
+            }
+            html, body {
+              width: 72mm;
+              max-width: 72mm;
+              margin: 0 auto !important;
+              padding: 2mm 1.5mm !important;
+              background: #ffffff !important;
+              font-family: "Courier New", Consolas, Arial, sans-serif;
+              font-size: 11px;
+              line-height: 1.3;
+              font-weight: 600;
+            }
+            .no-print, button, .receipt-watermark { display: none !important; }
+            .thermal-receipt { width: 100%; }
+            .tr-header { text-align: center; margin-bottom: 4px; }
+            .tr-logo {
+              width: 44px;
+              height: 44px;
+              object-fit: contain;
+              filter: grayscale(100%) contrast(220%);
+              margin: 0 auto 3px;
+              display: block;
+            }
+            .tr-brand-name {
+              font-size: 13px;
+              font-weight: 800;
+              text-transform: uppercase;
+              letter-spacing: 0.2px;
+            }
+            .tr-tagline { font-size: 9.5px; font-weight: 700; margin-top: 1px; }
+            .tr-contact { font-size: 9.5px; margin-top: 1px; }
+            .tr-divider {
+              border-top: 1px dashed #000000;
+              margin: 5px 0;
+            }
+            .tr-title {
+              text-align: center;
+              font-size: 12px;
+              font-weight: 800;
+              letter-spacing: 0.5px;
+            }
+            .tr-meta-row, .tr-total-row {
+              display: flex;
+              justify-content: space-between;
+              align-items: baseline;
+              gap: 6px;
+              margin: 2px 0;
+              font-size: 10.5px;
+            }
+            .tr-meta-row span, .tr-total-row span { white-space: nowrap; }
+            .tr-meta-row strong, .tr-total-row strong {
+              text-align: right;
+              word-break: break-word;
+            }
+            table.tr-items {
+              width: 100%;
+              border-collapse: collapse;
+              table-layout: fixed;
+              font-size: 10px;
+            }
+            table.tr-items th {
+              border-bottom: 1px solid #000000;
+              padding: 3px 1px;
+              font-weight: 800;
+              text-transform: uppercase;
+            }
+            table.tr-items td {
+              padding: 3px 1px;
+              vertical-align: top;
+              border-bottom: 1px dotted #000000;
+            }
+            .col-item { width: 44%; text-align: left; word-wrap: break-word; }
+            .col-qty { width: 12%; text-align: center; }
+            .col-price { width: 21%; text-align: right; }
+            .col-total { width: 23%; text-align: right; font-weight: 800; }
+            .tr-batch { font-size: 8.5px; font-weight: 600; }
+            .tr-grand {
+              font-size: 12.5px;
+              font-weight: 900;
+              border-top: 1px solid #000000;
+              border-bottom: 1px solid #000000;
+              padding: 3px 0;
+              margin-top: 3px;
+            }
+            .tr-footer {
+              text-align: center;
+              font-size: 9.5px;
+              margin-top: 5px;
+              padding-bottom: 6mm;
+            }
+          ` : `
+            @page { size: A4; margin: 0; }
+            html, body { margin: 0 !important; padding: 0 !important; background: white !important; }
+            body { padding: 10mm !important; font-family: Arial, sans-serif; font-size: 15px; }
+            .no-print, button { display: none !important; }
+            a[href]::after { content: "" !important; }
+            .panel, .receipt-content { box-shadow: none !important; border: none !important; font-size: 15px; }
+            .table-wrap { overflow: visible !important; }
+            table { page-break-inside: auto; }
+            tr { page-break-inside: avoid; page-break-after: auto; }
+          `}
         </style>
       </head>
       <body>
-        ${element.outerHTML}
+        ${element.innerHTML}
         <script>
           window.onload = function () {
             setTimeout(function () {
               window.print();
               window.close();
-            }, 500);
+            }, 350);
           };
         <\/script>
       </body>
