@@ -3197,6 +3197,26 @@ function printElement(elementId, title = "Print") {
             table { page-break-inside: auto; }
             tr { page-break-inside: avoid; page-break-after: auto; }
           `}
+          /* Force bold & solid black on Quantity, Price, and Line Totals */
+          .receipt-content td,
+          .receipt-content td *,
+          .receipt-content th,
+          .receipt-content th *,
+          .receipt-content [style*="font-weight"] {
+            color: #000000 !important;
+            font-weight: 800 !important;
+            opacity: 1 !important;
+          }
+          
+          /* Extra weight for grand total / amount values */
+          .receipt-total-line,
+          .receipt-total-line *,
+          .receipt-total-line.grand,
+          .receipt-total-line.grand * {
+            color: #000000 !important;
+            font-weight: 900 !important;
+            opacity: 1 !important;
+          }
         </style>
       </head>
       <body>
