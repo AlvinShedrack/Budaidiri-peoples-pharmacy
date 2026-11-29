@@ -217,12 +217,8 @@ function getRecordIdentityKey(storeName, record) {
     if (supplierName) return "suppliers:name:" + supplierName;
   }
 
-  if (storeName === "medicines") {
-    const medKey = getMedicineIdentityKey(record);
-    if (medKey) return medKey;
-  }
-
-  if (record.id !== undefined && record.id !== null) {
+  // Keep each medicine record separate by its own ID instead of merging by name/generic/category
+  if (record.id !== undefined && record.id !== null && String(record.id) !== "") {
     return storeName + ":id:" + String(record.id);
   }
 
@@ -468,15 +464,31 @@ async function uploadRecordToCloud(storeName, record) {
 }
 
 async function getCloudRows() {
-  const { data, error } = await getBudadiriCloud()
-    .from(BUDADIRI_SYNC_TABLE)
-    .select("*")
-    .in("store_name", BUDADIRI_SYNC_STORES)
-    .order("updated_at", { ascending: false });
+  const pageSize = 1000;
+  let from = 0;
+  const allRows = [];
 
-  if (error) throw error;
+  while (true) {
+    const { data, error } = await getBudadiriCloud()
+      .from(BUDADIRI_SYNC_TABLE)
+      .select("*")
+      .in("store_name", BUDADIRI_SYNC_STORES)
+      .order("updated_at", { ascending: false })
+      .range(from, from + pageSize - 1);
 
-  return data || [];
+    if (error) throw error;
+
+    const batch = data || [];
+    allRows.push(...batch);
+
+    if (batch.length < pageSize) {
+      break;
+    }
+
+    from += pageSize;
+  }
+
+  return allRows;
 }
 
 /**
@@ -489,22 +501,11 @@ async function mergeStoreRecords(storeName, cloudRecords) {
 
   try {
     const localRecords = await getAll(storeName);
-    const localByKey = new Map();
     const localById = new Map();
 
     for (const loc of localRecords) {
-      if (loc.id !== undefined && loc.id !== null) {
+      if (loc.id !== undefined && loc.id !== null && String(loc.id) !== "") {
         localById.set(String(loc.id), loc);
-      }
-      const key = getRecordIdentityKey(storeName, loc);
-      if (key) {
-        const prev = localByKey.get(key);
-        localByKey.set(
-          key,
-          prev && storeName === "medicines"
-            ? mergeMedicineRecords(prev, loc)
-            : loc
-        );
       }
     }
 
@@ -512,16 +513,17 @@ async function mergeStoreRecords(storeName, cloudRecords) {
     let activeCount = 0;
 
     for (const remote of mergedCloud) {
-      const key = getRecordIdentityKey(storeName, remote);
-      const localMatch =
-        (key ? localByKey.get(key) : null) ||
-        (remote.id !== undefined && remote.id !== null ? localById.get(String(remote.id)) : null);
+      const remoteIdStr =
+        remote.id !== undefined && remote.id !== null && String(remote.id) !== ""
+          ? String(remote.id)
+          : null;
+
+      const localMatch = remoteIdStr ? localById.get(remoteIdStr) : null;
 
       if (isDeletedRecord(remote)) {
         if (localMatch && getRecordTime(remote) > getRecordTime(localMatch) && localMatch.id !== undefined) {
           await deleteRecord(storeName, localMatch.id);
-          if (key) localByKey.delete(key);
-          if (localMatch.id !== undefined) localById.delete(String(localMatch.id));
+          localById.delete(String(localMatch.id));
         }
         continue;
       }
@@ -532,24 +534,33 @@ async function mergeStoreRecords(storeName, cloudRecords) {
         if (storeName === "medicines") {
           const mergedMed = mergeMedicineRecords(localMatch, remote);
           await putRecord(storeName, mergedMed);
-          if (key) localByKey.set(key, mergedMed);
-          if (mergedMed.id !== undefined) localById.set(String(mergedMed.id), mergedMed);
+          localById.set(String(mergedMed.id), mergedMed);
         } else if (getRecordTime(remote) >= getRecordTime(localMatch)) {
           const updated = { ...localMatch, ...remote, id: localMatch.id };
           await putRecord(storeName, updated);
-          if (key) localByKey.set(key, updated);
-          if (updated.id !== undefined) localById.set(String(updated.id), updated);
+          localById.set(String(updated.id), updated);
         }
       } else {
         const copy = { ...remote };
-        delete copy.id;
-        if (storeName === "medicines" && Array.isArray(copy.batches) && copy.batches.length > 0 && typeof recalculateMedicineFromBatches === "function") {
+        if (copy.id !== undefined && copy.id !== null && copy.id !== "") {
+          copy.id = typeof normalizeDbKey === "function" ? normalizeDbKey(copy.id) : copy.id;
+        } else {
+          delete copy.id;
+        }
+        if (
+          storeName === "medicines" &&
+          Array.isArray(copy.batches) &&
+          copy.batches.length > 0 &&
+          typeof recalculateMedicineFromBatches === "function"
+        ) {
           recalculateMedicineFromBatches(copy);
         }
-        const newId = await addRecord(storeName, copy);
-        const saved = { ...copy, id: newId };
-        if (key) localByKey.set(key, saved);
-        localById.set(String(newId), saved);
+        const savedKey = await putRecord(storeName, copy);
+        const finalId = copy.id ?? savedKey;
+        const saved = { ...copy, id: finalId };
+        if (finalId !== undefined && finalId !== null) {
+          localById.set(String(finalId), saved);
+        }
       }
     }
 
