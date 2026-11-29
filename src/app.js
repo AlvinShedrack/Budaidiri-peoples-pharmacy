@@ -1630,10 +1630,10 @@ function showReceipt(sale) {
   $("receiptContent").innerHTML = `
     <div class="thermal-receipt">
       <div class="tr-banner">
-        <img src="${BRAND.logo}" class="tr-logo" alt="${BRAND.name}" />
+
         <div class="tr-brand-name">${escapeHtml(BRAND.name)}</div>
         <div class="tr-tagline">${escapeHtml(BRAND.tagline)}</div>
-        <div class="tr-contact">${escapeHtml(BRAND.address)}</div>
+  
         <div class="tr-contact">Tel: ${escapeHtml(BRAND.phone)}</div>
       </div>
 
