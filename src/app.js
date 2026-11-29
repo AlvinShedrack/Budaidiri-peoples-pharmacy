@@ -3163,8 +3163,37 @@ function printElement(elementId, title = "Print") {
             body { padding: 10mm !important; font-family: Arial, sans-serif; font-size: 15px; }
             .no-print, button { display: none !important; }
             a[href]::after { content: "" !important; }
-            .panel, .receipt-content { box-shadow: none !important; border: none !important; font-size: 15px; }
-            .table-wrap { overflow: visible !important; }
+          .panel,
+          .receipt-content {
+            box-shadow: none !important;
+            border: none !important;
+            width: ${isReceipt ? "100%" : "auto"} !important;
+            max-width: ${isReceipt ? "72mm" : "none"} !important;
+            margin: ${isReceipt ? "0 auto" : "0"} !important;
+            padding: ${isReceipt ? "4px" : "20px"} !important;
+          }
+
+          ${isReceipt ? `
+            .receipt-content,
+            .receipt-content * {
+              color: #000000 !important;
+              font-weight: 700 !important;
+            }
+            .receipt-brand-header h2,
+            .receipt-title,
+            .receipt-total-line.grand,
+            .receipt-total-line.grand * {
+              font-weight: 900 !important;
+            }
+            .receipt-content thead th {
+              background: #000000 !important;
+              color: #ffffff !important;
+            }
+          ` : ""}
+
+          .table-wrap {
+            overflow: visible !important;
+          }
             table { page-break-inside: auto; }
             tr { page-break-inside: avoid; page-break-after: auto; }
           `}
