@@ -6943,3 +6943,212 @@ body.modal-open {
 .thermal-receipt .col-price, .thermal-receipt .col-total { text-align: right; }
 .thermal-receipt .tr-grand { font-size: 13px; font-weight: 800; border-top: 1px solid #000; padding-top: 4px; margin-top: 4px; }
 .thermal-receipt .tr-footer { text-align: center; font-size: 11px; margin-top: 6px; }
+.receipt-content {
+  overflow-x: hidden;
+}
+
+.thermal-receipt {
+  width: 100%;
+  max-width: 310px;
+  margin: 0 auto;
+  background: #ffffff;
+  color: #0f172a;
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 12px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #99f6e4;
+  box-shadow: 0 6px 18px rgba(15, 118, 110, 0.12);
+}
+
+.thermal-receipt .tr-banner {
+  background: linear-gradient(135deg, #0f766e 0%, #059669 100%);
+  color: #ffffff;
+  text-align: center;
+  padding: 12px 10px;
+}
+
+.thermal-receipt .tr-logo {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  background: #ffffff;
+  border-radius: 50%;
+  padding: 4px;
+  margin: 0 auto 6px;
+  display: block;
+}
+
+.thermal-receipt .tr-brand-name {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  color: #ffffff;
+}
+
+.thermal-receipt .tr-tagline {
+  font-size: 10.5px;
+  color: #ccfbf1;
+  margin-top: 2px;
+}
+
+.thermal-receipt .tr-contact {
+  font-size: 10px;
+  color: #ecfdf5;
+  margin-top: 2px;
+}
+
+.thermal-receipt .tr-badge-bar {
+  background: #f0fdfa;
+  color: #0f766e;
+  border-top: 1px solid #ccfbf1;
+  border-bottom: 1px solid #ccfbf1;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  padding: 5px 8px;
+}
+
+.thermal-receipt .tr-meta {
+  padding: 8px 10px;
+  background: #ffffff;
+  border-bottom: 1px dashed #cbd5e1;
+}
+
+.thermal-receipt .tr-meta-row,
+.thermal-receipt .tr-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin: 3px 0;
+  font-size: 11.5px;
+}
+
+.thermal-receipt .tr-meta-row span,
+.thermal-receipt .tr-total-row span {
+  color: #475569;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.thermal-receipt .tr-meta-row strong,
+.thermal-receipt .tr-total-row strong {
+  color: #0f172a;
+  font-weight: 700;
+  text-align: right;
+  word-break: break-word;
+}
+
+.thermal-receipt table.tr-items {
+  width: 100%;
+  max-width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 11px;
+}
+
+.thermal-receipt table.tr-items th {
+  background: #0f766e !important;
+  color: #ffffff !important;
+  padding: 5px 4px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  position: static !important;
+  box-shadow: none !important;
+}
+
+.thermal-receipt table.tr-items td {
+  padding: 5px 4px;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: top;
+  color: #0f172a;
+}
+
+.thermal-receipt table.tr-items tbody tr:nth-child(even) td {
+  background: #f8fafc;
+}
+
+.thermal-receipt .col-item {
+  width: 44%;
+  text-align: left;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+
+.thermal-receipt .col-qty {
+  width: 12%;
+  text-align: center;
+}
+
+.thermal-receipt .col-price {
+  width: 21%;
+  text-align: right;
+}
+
+.thermal-receipt .col-total {
+  width: 23%;
+  text-align: right;
+  font-weight: 700;
+}
+
+.thermal-receipt .tr-item-name {
+  font-weight: 600;
+}
+
+.thermal-receipt .tr-batch {
+  font-size: 9.5px;
+  color: #0f766e;
+  margin-top: 1px;
+}
+
+.thermal-receipt .tr-totals {
+  padding: 8px 10px;
+  background: #f0fdfa;
+  border-top: 1px solid #ccfbf1;
+}
+
+.thermal-receipt .tr-discount strong {
+  color: #b45309;
+}
+
+.thermal-receipt .tr-change strong {
+  color: #047857;
+}
+
+.thermal-receipt .tr-grand {
+  margin-top: 5px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: #0f766e;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.thermal-receipt .tr-grand span,
+.thermal-receipt .tr-grand strong {
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.thermal-receipt .tr-footer {
+  background: #ecfdf5;
+  border-top: 1px solid #a7f3d0;
+  text-align: center;
+  padding: 8px 10px;
+}
+
+.thermal-receipt .tr-thanks {
+  font-size: 11px;
+  font-weight: 700;
+  color: #065f46;
+}
+
+.thermal-receipt .tr-subfoot {
+  font-size: 9.5px;
+  color: #0f766e;
+  margin-top: 2px;
+}
