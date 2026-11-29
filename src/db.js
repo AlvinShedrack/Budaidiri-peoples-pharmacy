@@ -146,6 +146,58 @@ function clearStore(storeName) {
   });
 }
 
+async function exportAllData() {
+  await dbReady;
+
+  const stores = {};
+  for (const storeName of DB_STORES) {
+    stores[storeName] = await getAll(storeName);
+  }
+
+  return {
+    app: "Budadiri People's Pharmacy",
+    dbName: DB_NAME,
+    dbVersion: DB_VERSION,
+    exportedAt: new Date().toISOString(),
+    data: stores
+  };
+}
+
+async function importAllData(backup) {
+  await dbReady;
+
+  const payload = backup && typeof backup === "object"
+    ? (backup.data && typeof backup.data === "object" ? backup.data : backup)
+    : null;
+
+  if (!payload) {
+    throw new Error("Invalid backup file format.");
+  }
+
+  window.__budadiriApplyingRemote = true;
+
+  try {
+    for (const storeName of DB_STORES) {
+      if (!Array.isArray(payload[storeName])) continue;
+
+      await clearStore(storeName);
+
+      for (const rawRecord of payload[storeName]) {
+        if (!rawRecord || typeof rawRecord !== "object") continue;
+        const record = { ...rawRecord };
+        if (record.id === undefined || record.id === null || record.id === "") {
+          record.id = generateLocalId();
+        } else {
+          record.id = normalizeDbKey(record.id);
+        }
+        await putRecord(storeName, record);
+      }
+    }
+  } finally {
+    window.__budadiriApplyingRemote = false;
+  }
+}
+
 // Load the inventory stock editor after the page scripts are available.
 document.addEventListener("DOMContentLoaded", () => {
   const stockEditor = document.createElement("script");
