@@ -1685,7 +1685,6 @@ function showReceipt(sale) {
       </table>
 
       <div class="tr-totals">
-        <div class="tr-total-row"><span>Subtotal:</span><strong>${formatMoney(subtotal)}</strong></div>
         ${discount > 0 ? `<div class="tr-total-row tr-discount"><span>Discount:</span><strong>-${formatMoney(discount)}</strong></div>` : ""}
         <div class="tr-total-row tr-grand"><span>GRAND TOTAL:</span><strong>${formatMoney(total)}</strong></div>
         ${amountPaid > 0 ? `<div class="tr-total-row"><span>Amount Paid:</span><strong>${formatMoney(amountPaid)}</strong></div>` : ""}
