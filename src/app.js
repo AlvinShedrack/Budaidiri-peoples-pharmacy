@@ -1649,7 +1649,7 @@ function showReceipt(sale) {
 
       <div class="tr-meta">
         <div class="tr-meta-row"><span>Receipt No:</span><strong>${escapeHtml(sale.receiptNo || "")}</strong></div>
-        <div class="tr-meta-row"><span>Cashier:</span><strong>${escapeHtml(displayCashier ||"")}</strong></div>
+        <div class="tr-meta-row"><span>Cashier:</span><strong>${escapeHtml(displayCashier)}</strong></div>
         <div class="tr-meta-row"><span>Date:</span><strong>${formatDateDisplay(sale.createdAt)} ${new Date(sale.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</strong></div>
         <div class="tr-meta-row"><span>Payment:</span><strong>${escapeHtml(sale.paymentMethod || "Cash")}</strong></div>
         <div class="tr-meta-row"><span>Customer:</span><strong>${escapeHtml(sale.customerName || "Walk-in")}</strong></div>
