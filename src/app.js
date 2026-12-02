@@ -3132,9 +3132,9 @@ function printElement(elementId, title = "Print") {
               color: #000000;
             }
             .col-item { width: 44%; text-align: left; word-wrap: break-word; overflow-wrap: anywhere; }
-            .col-qty { width: 12%; text-align: center; }
-            .col-price { width: 21%; text-align: right; }
-            .col-total { width: 23%; text-align: right; font-weight: 800; }
+            .col-qty { width: 12%; text-align: center; font-weight: 900; }
+            .col-price { width: 21%; text-align: right; font-weight: 900; }
+            .col-total { width: 23%; text-align: right; font-weight: 900; }
             .tr-item-name { font-weight: 700; }
             .tr-batch { font-size: 8.5px; font-weight: 600; }
             .tr-totals { border-top: 1px dashed #000000; padding-top: 3px; }
