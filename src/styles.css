@@ -7238,3 +7238,12 @@ body.modal-open {
   font-weight: 900 !important;
   opacity: 1 !important;
 }
+/* Bold Qty and Price on thermal receipt preview */
+.thermal-receipt .col-qty,
+.thermal-receipt .col-price,
+.thermal-receipt .col-total,
+.thermal-receipt table.tr-items td.col-qty,
+.thermal-receipt table.tr-items td.col-price {
+  font-weight: 800 !important;
+  color: #000000 !important;
+}
