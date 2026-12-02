@@ -6938,9 +6938,10 @@ body.modal-open {
 .thermal-receipt table.tr-items { width: 100%; border-collapse: collapse; font-size: 11px; }
 .thermal-receipt table.tr-items th { border-bottom: 1px solid #000; padding: 3px 2px; }
 .thermal-receipt table.tr-items td { border-bottom: 1px dotted #999; padding: 3px 2px; }
-.thermal-receipt .col-item { text-align: left; }
-.thermal-receipt .col-qty { text-align: center; }
-.thermal-receipt .col-price, .thermal-receipt .col-total { text-align: right; }
+.col-item { width: 44%; text-align: left; word-wrap: break-word; overflow-wrap: anywhere; }
+.col-qty { width: 12%; text-align: center; font-weight: 800; }
+.col-price { width: 21%; text-align: right; font-weight: 800; }
+.col-total { width: 23%; text-align: right; font-weight: 800; }
 .thermal-receipt .tr-grand { font-size: 13px; font-weight: 800; border-top: 1px solid #000; padding-top: 4px; margin-top: 4px; }
 .thermal-receipt .tr-footer { text-align: center; font-size: 11px; margin-top: 6px; }
 .receipt-content {
