@@ -159,6 +159,10 @@
             <strong id="dashTodaySales">USh 0.00</strong>
           </article>
           <article class="stat-card">
+            <span>Yesterday's Sales</span>
+            <strong id="dashYesterdaySales">USh 0.00</strong>
+          </article>
+          <article class="stat-card">
             <span>Today's Profit</span>
             <strong id="dashTodayProfit">USh 0.00</strong>
           </article>
@@ -287,7 +291,12 @@
               <h2>Sales History</h2>
               <p>View, edit, and delete recorded sales directly from here.</p>
             </div>
-            <button id="refreshSalesHistoryBtn" class="secondary-btn">Refresh</button>
+            <div class="actions-cell">
+              <button type="button" id="salesFilterTodayBtn" class="primary-btn">Today</button>
+              <button type="button" id="salesFilterYesterdayBtn" class="ghost-btn">Yesterday</button>
+              <button type="button" id="salesFilterAllBtn" class="ghost-btn">All Sales</button>
+              <button type="button" id="refreshSalesHistoryBtn" class="secondary-btn">Refresh</button>
+            </div>
           </div>
 
           <div class="table-wrap">
