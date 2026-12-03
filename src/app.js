@@ -14,6 +14,7 @@ let cart = [];
 let purchaseLines = [];
 let currentReceiptSale = null;
 let editingSaleId = null;
+let salesHistoryFilter = "today";
 let deferredInstallPrompt = null;
 
 const BRAND = {
@@ -129,6 +130,12 @@ function attachDateMask(id) {
 
 function todayISO() {
   return new Date().toISOString().slice(0, 10);
+}
+
+function yesterdayISO() {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return d.toISOString().slice(0, 10);
 }
 
 function isSameDay(isoDate, dateString) {
@@ -432,12 +439,15 @@ async function renderDashboard() {
   const medicines = await getAll(STORE.medicines);
   const sales = await getAll(STORE.sales);
   const today = todayISO();
+  const yesterday = yesterdayISO();
   const todaySales = sales.filter(sale => isSameDay(sale.createdAt, today));
+  const yesterdaySales = sales.filter(sale => isSameDay(sale.createdAt, yesterday));
   const lowStock = medicines.filter(med => Number(med.quantity || 0) <= Number(med.reorderLevel || 5));
   const expiring = medicines.filter(med => med.expiryDate && daysUntil(med.expiryDate) >= 0 && daysUntil(med.expiryDate) <= 90);
   const expired = medicines.filter(med => med.expiryDate && daysUntil(med.expiryDate) < 0);
 
   const todaySalesTotal = todaySales.reduce((sum, sale) => sum + Number(sale.total || 0), 0);
+  const yesterdaySalesTotal = yesterdaySales.reduce((sum, sale) => sum + Number(sale.total || 0), 0);
   const todayProfitTotal = todaySales.reduce((sum, sale) => sum + Number(sale.profit || 0), 0);
   const stockValue = medicines.reduce((sum, med) => {
     const batches = getMedicineBatches(med);
@@ -451,6 +461,9 @@ async function renderDashboard() {
   $("dashLowStock").textContent = lowStock.length;
   $("dashExpiring").textContent = expiring.length;
   $("dashTodaySales").textContent = formatMoney(todaySalesTotal);
+  if ($("dashYesterdaySales")) {
+    $("dashYesterdaySales").textContent = formatMoney(yesterdaySalesTotal);
+  }
   $("dashTodayProfit").textContent = formatMoney(todayProfitTotal);
   $("dashStockValue").textContent = formatMoney(stockValue);
 
@@ -490,9 +503,47 @@ async function renderDashboard() {
   `).join("") : `<div class="warning-box">No priority alerts.</div>`;
 }
 
+function syncSalesFilterButtons() {
+  const map = {
+    today: $("salesFilterTodayBtn"),
+    yesterday: $("salesFilterYesterdayBtn"),
+    all: $("salesFilterAllBtn")
+  };
+
+  Object.entries(map).forEach(([key, btn]) => {
+    if (!btn) return;
+    const isActive = salesHistoryFilter === key;
+    btn.classList.toggle("primary-btn", isActive);
+    btn.classList.toggle("ghost-btn", !isActive);
+  });
+}
+
+async function setSalesHistoryFilter(filter) {
+  salesHistoryFilter = filter;
+  syncSalesFilterButtons();
+  await renderSalesHistory();
+}
+
 async function renderSalesHistory() {
+  syncSalesFilterButtons();
   const sales = await getAll(STORE.sales);
-  const history = [...sales].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  const today = todayISO();
+  const yesterday = yesterdayISO();
+
+  const filteredSales = sales.filter(sale => {
+    if (salesHistoryFilter === "today") return isSameDay(sale.createdAt, today);
+    if (salesHistoryFilter === "yesterday") return isSameDay(sale.createdAt, yesterday);
+    return true;
+  });
+
+  const history = [...filteredSales].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+  const emptyMessage =
+    salesHistoryFilter === "today"
+      ? "No sales recorded today."
+      : salesHistoryFilter === "yesterday"
+        ? "No sales recorded yesterday."
+        : "No sales recorded yet.";
 
   $("salesHistoryTable").innerHTML = history.length
     ? history.map(sale => {
@@ -523,7 +574,7 @@ async function renderSalesHistory() {
         </tr>
       `;
     }).join("")
-    : `<tr><td colspan="9">No sales recorded yet.</td></tr>`;
+    : `<tr><td colspan="9">${emptyMessage}</td></tr>`;
 }
 
 async function openSaleReceiptById(saleId) {
@@ -1362,6 +1413,7 @@ async function renderDashboardMedicineSearch() {
   container.innerHTML = filtered.length ? filtered.map(med => `
     <div class="price-search-item">
       <strong>${escapeHtml(med.name)}</strong>
+      <div>Buying: ${formatMoney(med.buyingPrice)}</div>
       <div>Retail: ${formatMoney(med.sellingPrice)}</div>
       <div>Wholesale: ${formatMoney(med.wholesalePrice)}</div>
       <div>Available Qty: ${Number(med.quantity || 0)}</div>
@@ -3540,6 +3592,9 @@ function bindEvents() {
     dashMedicineSearch.addEventListener("input", renderDashboardMedicineSearch);
   }
 
+  $("salesFilterTodayBtn")?.addEventListener("click", () => setSalesHistoryFilter("today"));
+  $("salesFilterYesterdayBtn")?.addEventListener("click", () => setSalesHistoryFilter("yesterday"));
+  $("salesFilterAllBtn")?.addEventListener("click", () => setSalesHistoryFilter("all"));
   $("refreshSalesHistoryBtn").addEventListener("click", renderSalesHistory);
 
   window.addEventListener("beforeinstallprompt", event => {
