@@ -1524,6 +1524,50 @@ function updateCartItemPrice(index, newPrice) {
   renderCart();
 }
 
+async function updateCartItemQty(index, newQty) {
+  const item = cart[index];
+  if (!item) return;
+
+  const parsed = Number(newQty);
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    showToast("Quantity must be greater than zero.");
+    renderCart();
+    return;
+  }
+
+  const med = await getById(STORE.medicines, Number(item.medicineId));
+  if (!med) {
+    showToast(`Medicine not found for ${item.name}.`);
+    renderCart();
+    return;
+  }
+
+  const batches = getMedicineBatches(med);
+  const batch = item.batchId ? batches.find(b => String(b.batchId) === String(item.batchId)) : null;
+  if (item.batchId && !batch) {
+    showToast(`Batch ${item.batchNo || ""} not found for ${item.name}.`);
+    renderCart();
+    return;
+  }
+  const availableQty = batch ? Number(batch.quantity || 0) : Number(med.quantity || 0);
+  const otherQtyInCart = cart
+    .filter((cartItem, cartIndex) =>
+      cartIndex !== index &&
+      Number(cartItem.medicineId) === Number(item.medicineId) &&
+      String(cartItem.batchId || "") === String(item.batchId || "")
+    )
+    .reduce((sum, cartItem) => sum + Number(cartItem.qty || 0), 0);
+
+  if (parsed + otherQtyInCart > availableQty) {
+    showToast(`Insufficient stock${item.batchNo ? ` in batch ${item.batchNo}` : ""} (${availableQty} available).`);
+    renderCart();
+    return;
+  }
+
+  item.qty = parsed;
+  renderCart();
+}
+
 function renderCart() {
   $("cartTable").innerHTML = cart.length ? cart.map((item, index) => {
     const subtotal = item.qty * item.sellingPrice;
@@ -1531,7 +1575,16 @@ function renderCart() {
     return `
       <tr>
         <td><strong>${escapeHtml(item.name)}</strong>${item.batchNo ? `<br><span class="muted">Batch ${escapeHtml(item.batchNo)}</span>` : ""}</td>
-        <td>${item.qty}</td>
+        <td>
+          <input
+            type="number"
+            class="table-input cart-qty-input"
+            data-cart-qty-index="${index}"
+            min="0.01"
+            step="any"
+            value="${Number(item.qty || 0)}"
+          />
+        </td>
         <td>
           <input
             type="number"
@@ -3480,6 +3533,12 @@ function bindEvents() {
     await syncSalePriceInputFromSelection();
   });
   $("saleType")?.addEventListener("change", syncSalePriceInputFromSelection);
+
+  $("cartTable")?.addEventListener("change", async event => {
+    const input = event.target.closest(".cart-qty-input");
+    if (!input) return;
+    await updateCartItemQty(Number(input.dataset.cartQtyIndex), input.value);
+  });
 
   $("cartTable")?.addEventListener("change", event => {
     const input = event.target.closest(".cart-price-input");
